@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#b8341f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="No Excuses"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<title>No excuses training log</title>
+<meta name="claude:search" content="A phone training app: weekly gym and football schedule, 40/20 interval run timer drawn as a running track, lifting log, push-up and sit-up counter, 1,500 kcal meal plan with shopping list, knee tendon rehab stages with a daily pain score, sauna log, and a loud wake-up alarm with a shouting drill-sergeant voice. Track red and white look. Also known as a gym tracker, workout planner or fitness tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f4f3,#181312);--ink:light-dark(#1d1514,#f6efed);--soft:light-dark(#6a5b58,#b9a9a5);--line:light-dark(#dcd3d1,#3b302e);--card:light-dark(#fffdfc,#221b1a);--red:#b8341f;--redt:light-dark(#a92c18,#ff9a85);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top,0px) 0 calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;font-weight:700}
+h1{font-size:40px}h2{font-size:30px}h3{font-size:22px}p{margin:0;max-width:66ch}
+.in{max-width:820px;margin:auto;padding:0 16px}section>.in{padding-block:22px}
+button,input,select{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:4px}
+button{cursor:pointer;border:1.5px solid var(--ink);background:none;padding:0 16px;font-weight:600}
+button.go{background:var(--red);border-color:var(--red);color:var(--on)}button.sm{padding:0 12px}
+input,select{border:1.5px solid var(--line);background:var(--card);padding:0 10px;width:100%}
+:focus-visible{outline:3px solid var(--redt);outline-offset:2px}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.soft{color:var(--soft)}.st>*+*{margin-top:14px}
+label{font-weight:500;font-size:15px}label>input,label>select{margin-top:4px;display:block}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+hr{border:0;border-top:1.5px solid var(--line);margin:26px 0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="v-today">
+<style>
+.trk{background:var(--red);color:var(--on)}.trk .in{padding-block:18px 0}.trk button{border-color:#fff}.trk :focus-visible{outline-color:#fff}
+.lanes{margin-top:14px;border-top:2px solid #fff}
+.lanes button{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:2px solid #ffffffb0;border-radius:0;padding:6px 8px;text-align:left;font-weight:500;line-height:1.25}
+.lanes b{font:700 24px/1 "Barlow Condensed",sans-serif}.lanes button.sel{background:#fff;color:#8f2412}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1.5px solid var(--line);align-items:start}
+.tick{width:44px;height:44px;padding:0;border-color:var(--soft);font-size:22px}.tick[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.quote{font:700 28px/1.12 "Barlow Condensed",sans-serif;max-width:24ch}
+</style>
+<section class="trk"><div class="in">
+<div class="row sp"><h1 id="dayName">Today</h1><div class="row" style="gap:6px"><button class="sm" id="wkPrev" aria-label="Previous week">Prev</button><button class="sm" id="wkNow">Today</button><button class="sm" id="wkNext" aria-label="Next week">Next</button></div></div>
+<p id="wkInfo" style="margin-top:4px"></p>
+<div class="lanes" id="lanes"></div></div></section>
+<section><div class="in st">
+<div class="row sp"><p class="quote" id="quote">Nobody is coming to do your reps for you.</p><button class="go" id="shout">Shout at me</button></div>
+<div id="tasks"></div>
+</div></section>
+<section><div class="in st"><hr style="margin-top:0"><h2>Knee</h2>
+<div class="row"><label style="width:190px">Pain this morning, 0 to 10<select id="knee"></select></label><p id="kneeSay" style="flex:1 1 220px;font-weight:600"></p></div>
+<div id="kneeBars" style="display:flex;gap:4px;align-items:end;height:84px"></div>
+<h3>Rehab stage</h3><div class="row pick" id="stages"></div><p id="stageGo"></p>
+<details><summary>When to get it checked</summary><p>See a physio to confirm it is the tendon and set your loads. Book sooner if it is not improving after a few weeks. Get medical help quickly if you felt a pop, cannot straighten the leg, or the knee locks, gives way or swells up.</p></details>
+</div></section>
+<section><div class="in st"><hr style="margin-top:0"><h2>Bodyweight</h2>
+<div class="row"><label style="width:150px">Weight in kg<input id="weight" inputmode="decimal" autocomplete="off"></label><p id="wtInfo" style="flex:1 1 200px"></p></div>
+<svg id="wtChart" width="100%" height="150" role="img" aria-label="Bodyweight over time"></svg>
+<p class="soft">Weigh in on Sunday mornings, before food. Weight lost in the sauna is only water. One day means little, the trend is what counts.</p>
+</div></section>
+</main>
+
+<main id="v-run" hidden>
+<style>
+.oval{position:relative;max-width:560px;margin:auto}.oval svg{display:block;width:100%}
+.mid{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#clock{font-size:clamp(56px,18vw,96px);font-variant-numeric:tabular-nums}#phase{font-size:26px}
+</style>
+<section><div class="in st">
+<div class="row sp"><h1>Interval run</h1><span class="soft" id="runWk"></span></div>
+<div class="row pick" id="mach"><button data-mach="tread">Treadmill</button><button data-mach="bike">Bike or rower</button></div>
+<div class="g3" id="spds"></div>
+<p id="bikeNote" style="font-weight:600"></p>
+<div class="oval"><svg viewBox="0 0 360 250" aria-hidden="true"><rect x="3" y="3" width="354" height="244" rx="122" fill="var(--red)"/><g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"><rect x="17" y="17" width="326" height="216" rx="108"/><rect x="31" y="31" width="298" height="188" rx="94"/></g><rect x="45" y="45" width="270" height="160" rx="80" fill="var(--bg)" stroke="#fff" stroke-width="2"/><rect id="prog" x="24" y="24" width="312" height="202" rx="101" fill="none" stroke="#fff" stroke-width="9" pathLength="100" stroke-dasharray="0 100"/><circle id="dot" r="9" cx="125" cy="24" fill="#1d1514" stroke="#fff" stroke-width="3"/></svg>
+<div class="mid"><div class="num" id="phase">Ready</div><div class="num" id="clock">0:40</div><div id="roundNo"></div></div></div>
+<div class="row" style="justify-content:center"><button class="go" id="rStart">Start</button><button id="rSkip">Skip ahead</button><button id="rStop">Finish</button></div>
+<div class="g3"><label>Rounds<input id="rounds" type="number" min="1" max="40" inputmode="numeric"></label><label>Run, sec<input id="work" type="number" min="5" max="600" inputmode="numeric"></label><label>Rest, sec<input id="rest" type="number" min="0" max="600" inputmode="numeric"></label></div>
+<label class="row"><input id="warm" type="checkbox" style="width:24px;min-height:24px;margin:0"> 5 min warm-up and 5 min cool-down</label>
+<p class="soft">Keep this screen open and lit while you run. Phones silence web pages once they lock.</p>
+<p class="soft">On a treadmill the belt takes a few seconds to change speed, so press the button on the 3-second beeps. Clip on the safety cord. Do not jump on and off the moving belt, it is hard on the knee.</p>
+<hr><h2>Burn the same without running</h2>
+<label style="max-width:280px;display:block">Match this run<select id="altKm"><option value="5">Full 5k</option><option value="2.5">Half, 2.5k</option></select></label>
+<p id="altTop"></p><div id="alts"></div><p id="altMsg" role="status" style="font-weight:600"></p>
+<p class="soft">Estimates from standard activity values and your latest weight, so expect them to be out by 15% or so. Stop anything that takes the knee above 3 out of 10.</p>
+<hr><h2>The goal: 5k in 20 minutes</h2>
+<p>20 rounds of 40/20 is exactly 20 minutes, so each round has to cover 250 m.</p>
+<div class="g2"><div><div class="num" style="font-size:44px">195 m</div><p>in the 40 seconds. That is 3:25 per km, 17.5 km/h.</p></div><div><div class="num" style="font-size:44px">55 m</div><p>in the 20 seconds. That is an easy jog, about 10 km/h. Keep moving.</p></div></div>
+<p>Standing still in the rests would mean running at 2:40 per km, which almost nobody can hold for 20 rounds. Jog them. The rounds build up over 8 weeks so your calves and shins get time to adapt.</p>
+<div id="build"></div>
+<hr><h2>Log the run</h2>
+<div class="g3"><label>Distance, km<input id="rKm" inputmode="decimal" autocomplete="off"></label><label>Time, min<input id="rMin" inputmode="decimal" autocomplete="off"></label><label>Rounds done<input id="rDone" inputmode="numeric" autocomplete="off"></label></div>
+<div class="row"><button class="go" id="rSave">Save run</button><span id="rMsg" role="status"></span></div>
+<div id="runs"></div>
+</div></section></main>
+
+<main id="v-lift" hidden>
+<style>.ex{padding:16px 0;border-bottom:1.5px solid var(--line)}.sets{display:grid;gap:8px;margin-top:10px}.set{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+#v-lift .pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}</style>
+<section><div class="in st">
+<div class="row sp"><h1>Lift</h1><span class="soft" id="liftDay"></span></div>
+<div class="row pick" id="pick"></div><p id="liftNote"></p>
+<div class="row"><button id="rest90">Rest 90 sec</button><button id="rest150">Rest 2:30</button><button id="restK">Hold 45 sec</button><span class="num" id="restClock" style="font-size:30px" role="timer"></span></div>
+<div id="exs"></div>
+<h3>Add your own exercise</h3><div class="g3"><label>Exercise<input id="oName" maxlength="40" autocomplete="off"></label><label>Sets<input id="oSets" inputmode="numeric" placeholder="3" autocomplete="off"></label><label>Reps<input id="oReps" maxlength="16" placeholder="8 to 10" autocomplete="off"></label></div><button id="oAdd">Add to this session</button><hr><button class="go" id="liftDone">Mark session done</button>
+<p class="soft">Hit the top of the rep range on every set, then add 2.5 kg next time. For knee work, only add weight if pain stayed at 3 out of 10 or less. Leave 1 or 2 reps in the tank. Use a spotter or safety bars on bench and squat.</p>
+</div></section></main>
+
+<main id="v-food" hidden>
+<style>.bar{height:14px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}.meal{border-bottom:1.5px solid var(--line);padding:14px 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px}
+details summary{cursor:pointer;min-height:44px;font-weight:600;display:list-item;padding-top:10px}.shop{columns:2 150px;padding-left:20px}</style>
+<section><div class="in st">
+<div class="row sp"><h1>Food</h1><span class="soft" id="foodDay"></span></div>
+<div class="g2"><div><div class="num" style="font-size:40px" id="kNow"></div><div class="bar"><i id="kBar"></i></div><p id="kOf"></p></div><div><div class="num" style="font-size:40px" id="pNow"></div><div class="bar"><i id="pBar"></i></div><p id="pOf"></p></div></div>
+<div id="meals"></div>
+<h3>Ate something else?</h3>
+<div class="g3"><label>What<input id="xName" autocomplete="off" maxlength="60"></label><label>kcal<input id="xK" inputmode="numeric" autocomplete="off"></label><label>Protein, g<input id="xP" inputmode="numeric" autocomplete="off"></label></div>
+<button id="xAdd">Add it</button><div id="extras"></div>
+<hr><h2>1,500 is a hard cut</h2>
+<p>With this much training you probably burn well over 2,500 kcal a day. It will work, but 1,500 is on the low side: the NHS plan for men uses 1,900. Football fuel is extra on any day you mark yourself as playing, and I would eat it.</p><p>While the knee is healing, 1,800 is a better number than 1,500. Tendons and muscle need food to rebuild. An extra snack from the list gets you most of the way.</p>
+<p>Aim to lose 0.5 to 1 kg a week. If you drop faster than that after the first two weeks, your lifts fall, or you feel dizzy or wiped out, add 300 to 400 kcal a day. If you have a health condition or take regular medicine, check with your GP first.</p>
+<details><summary>Shopping list for this week</summary><p class="soft">Raw or dry weights, for one person, including football fuel.</p><ul class="shop" id="shop"></ul></details>
+<p class="soft">Calories and protein are worked out from typical UK label values, so treat them as close estimates. Weigh meat, fish, rice, noodles and oats before cooking.</p>
+</div></section></main>
+
+<main id="v-alarm" hidden>
+<style>#siren{position:fixed;inset:0;z-index:9;background:#b8341f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center}#siren .num{font-size:clamp(48px,15vw,110px)}#siren button{border-color:#fff;background:#fff;color:#8f2412;min-height:110px;width:min(100%,420px);font-size:24px}ol{padding-left:22px;margin:0}li+li{margin-top:8px}</style>
+<section><div class="in st"><h1>Alarm and reminders</h1>
+<h2>Wake-up alarm</h2>
+<p>A siren and a voice shouting at you. It only stops when you tap out 10 push-ups.</p>
+<div class="row"><label style="width:150px">Wake me at<input type="time" id="alTime"></label><button class="go" id="alArm" style="align-self:end">Arm alarm</button><button id="alTest" style="align-self:end">Test it now</button></div>
+<p id="alMsg" role="status" style="font-weight:600"></p>
+<p class="soft">This one only works with this page left open, the phone plugged in, volume up and silent mode off. For a normal locked phone, use the shortcut below.</p>
+<hr><h2>Make your locked phone shout</h2>
+<p>This runs without opening anything, so it is the one to rely on.</p>
+<h3>iPhone</h3>
+<ol><li>Open Shortcuts, then Automation, then New Automation.</li><li>Choose Alarm, When Alarm Is Stopped. Pick your wake-up alarm and Run Immediately.</li><li>Add Set Volume at 100%, then Speak Text. Paste in the words below.</li></ol>
+<h3>Android</h3>
+<ol><li>In Google Clock, open your alarm and tap the bell. Pick your loudest sound, song or recording.</li><li>For the voice, make a Google Home or Bixby routine at that time that says the words below.</li></ol>
+<div class="row"><p id="script" class="quote" style="font-size:22px;max-width:46ch"></p></div><div class="row"><button id="copyS">Copy the words</button><button id="nextS">Different words</button><span id="copyMsg" role="status"></span></div>
+<hr><h2>Phone reminders</h2>
+<p>Set your times, save the file and open it on your phone. It puts 8 weeks of alerts in your calendar, with a different line each week. Add it to a new calendar called Training so you can delete it in one go.</p>
+<div class="g2"><label>Morning circuit<input type="time" id="tWake"></label><label>Evening lift<input type="time" id="tLift"></label><label>Football fuel<input type="time" id="tFoot"></label><label>Kit out, bed<input type="time" id="tBed"></label></div>
+<div class="row"><button class="go" id="icsBtn">Save reminders file</button><span id="icsMsg" role="status"></span></div>
+<hr><h2>Settings</h2>
+<div class="g2"><label>Week 1 starts<input type="date" id="sStart"></label><label>Starting weight, kg<input id="sWt" inputmode="decimal"></label><label>Shouting voice<select id="sVoice"></select></label><label>Voice on runs<select id="sTalk"><option value="1">On</option><option value="0">Beeps only</option></select></label></div>
+<h3>Move or back up your log</h3><p>Copy your data here, then paste it into the box in another copy of this app and tap Restore.</p><div class="row"><button id="bkCopy">Copy my data</button><button id="bkLoad">Restore</button><span id="bkMsg" role="status"></span></div><label>Paste data here<input id="bkBox" autocomplete="off"></label>
+<p class="soft" id="sync">Saved on this phone only. Copy your data now and then as a backup.</p>
+</div></section></main>
+
+<div id="siren" hidden role="alertdialog" aria-label="Alarm"><div class="num">Get up</div><p id="sirenLine" style="font-size:22px"></p><button id="pushTap">Tap for each push-up</button><p id="pushLeft" style="font-size:20px"></p></div>
+
+<nav><style>nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:2px solid var(--red);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}nav button{border:0;border-radius:0;min-height:58px;padding:0}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}nav button[aria-current=page]{background:var(--red);color:#fff}</style>
+<button data-v="today">Today</button><button data-v="run">Run</button><button data-v="lift">Lift</button><button data-v="food">Food</button><button data-v="alarm">Alarm</button></nav>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),un=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)},add=(k,n)=>{const d=un(k);d.setDate(d.getDate()+n);return key(d)},today=()=>key(new Date()),dow=k=>(un(k).getDay()+6)%7,mon=k=>add(k,-dow(k)),mmss=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
+const DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+/* plan */
+const PLAN=[['circ','foot','alt'],['circ','foot','alt'],['circ','liftA','sauna'],['circ','run'],['circ','liftB','sauna'],['circ','liftC','easy','sauna'],['rest','foot']];
+const SHORT={circ:'Morning circuit',foot:'Football',liftA:'Upper body 1',liftB:'Legs',liftC:'Upper body 2',run:'5k intervals',easy:'Optional easy run',sauna:'Sauna',alt:'Knee-friendly cardio (optional)',rest:'Rest and weigh-in'};
+const RUNS=[10,12,14,15,16,18,19,20];
+const LIFTS={
+A:{n:'Upper body 1',note:'Wednesday. Heavy pressing and pulling while your legs recover from football.',ex:[['Bench press',4,'6 to 8','Shoulder blades pinched, feet planted, bar to mid-chest.'],['Barbell or seated row',4,'8 to 10','Flat back, pull to your belly button, no swinging.'],['Overhead press',3,'8 to 10','Squeeze your glutes and keep your ribs down.'],['Lat pulldown',3,'10 to 12','Pull to your collarbone, elbows to your back pockets.'],['Triceps pushdown',2,'12 to 15','Elbows pinned to your sides.'],['Lateral raise',3,'12 to 15','Light weight, lead with your elbows.',1],['Face pull',3,'12 to 15','Pull to your eyes, thumbs pointing back.',1],['Cable crunch',3,'12 to 15','Curl your ribs to your hips.',1]]},
+B:{n:'Legs',note:'Friday. As far from Monday and Tuesday football as the week allows, so push it.',ex:[['Squat',4,'6 to 8','Brace first, knees over toes, sit between your hips.'],['Romanian deadlift',3,'8 to 10','Push your hips back, bar close, stop when your hamstrings are tight.'],['Split squat, each leg',3,'8 to 10','Drop straight down, drive through the front heel.'],['Hamstring curl',3,'10 to 12','Slow on the way back, about 3 seconds.'],['Calf raise',3,'12 to 15','Full stretch at the bottom, pause at the top.'],['Hip thrust',3,'8 to 10','Chin tucked, squeeze hard at the top.',1],['Copenhagen plank, each side',2,'15 to 20 sec','Top leg on a bench. Protects your groin for football.',1],['Hanging knee raise',3,'10 to 12','No swinging. Leave kg empty.',1]]},
+C:{n:'Upper body 2',note:'Saturday. Lighter, higher reps. Fresh legs for Monday.',ex:[['Incline dumbbell press',3,'10 to 12','Bench at about 30 degrees, control the way down.'],['Pull-ups, assisted if needed',3,'6 to 8','Start from a dead hang, chin over the bar.'],['Dumbbell shoulder press',3,'10 to 12','Do not arch your lower back.'],['Cable row',3,'10 to 12','Pause for a second with your shoulder blades together.'],['Dumbbell curl',3,'12 to 15','No swinging. Lower it slowly.'],['Dips, assisted if needed',3,'8 to 10','Lean forward slightly, stop when elbows reach 90 degrees.',1],['Hammer curl',2,'10 to 12','Thumbs up all the way.',1],['Farmer carry',3,'30 to 40 steps','Heavy, tall posture, short quick steps.',1]]}};
+
+/* knee rehab: stages 1 to 3 change the plan, 4 is the full plan again */
+const stage=()=>+(S.set.stage??1),hurt=()=>stage()<4,bike=()=>stage()<3;
+const STG=['','Settle it','Build strength','Add spring','Full training'];
+const SGO=['','Move on when: holds and leg day stay at 3 out of 10 or less for a full week, and the knee is no worse the next morning.','Move on when: you have had at least 4 good weeks, both legs feel equally strong, and slow single-leg squats are 3 out of 10 or less.','Move on when: you have had 3 weeks of jumps, sprints and training with no flare-up the next day.','The normal plan. Keep the slow leg extensions once or twice a week so it does not come back.'];
+const HOLD='Knee hold: wall sit or Spanish squat, 5 x 45 sec, 2 min rest between';
+const KX=[['Glute bridge, 15','Plank, 45 sec','Dead bug, 10 each side'],['Side-lying leg raise, 15 each side','Plank, 45 sec','Bird dog, 10 each side'],['Dead bug, 10 each side','Glute bridge, 15','Side plank, 30 sec each side'],['Plank, 45 sec','Side-lying leg raise, 15 each side','Russian twists, 20'],['Side plank, 30 sec each side','Bird dog, 10 each side','Glute bridge, 15'],['Russian twists, 20','Dead bug, 10 each side','Plank, 45 sec'],[]];
+const LEG={
+1:[['Leg extension hold, each leg',5,'45 sec','Hold still at about 60 degrees, firm effort. 2 minutes between sets.'],['Romanian deadlift',3,'8 to 10','Soft knees, push your hips back.'],['Hip thrust',3,'8 to 10','Shins vertical at the top, squeeze hard.'],['Hamstring curl',3,'10 to 12','Slow on the way back.'],['Calf raise',3,'12 to 15','Full stretch at the bottom, pause at the top.'],['Copenhagen plank, each side',2,'15 to 20 sec','Rest your knee on the bench, not your ankle.',1]],
+2:[['Leg extension, slow',4,'8 to 12','3 seconds up, 3 seconds down. This is the main one.'],['Leg press, slow',4,'8 to 12','3 seconds each way. Only as deep as stays at 3 out of 10.'],['Split squat, slow, each leg',3,'8 to 10','Hold a rail. Shin upright at first.'],['Romanian deadlift',3,'8 to 10','Push your hips back, bar close.'],['Calf raise',3,'12 to 15','Full stretch at the bottom, pause at the top.'],['Hip thrust',3,'8 to 10','Squeeze hard at the top.',1],['Copenhagen plank, each side',2,'15 to 20 sec','Rest your knee on the bench, not your ankle.',1]],
+3:[['Box jump, step down',3,'5 reps','Do these first, fresh. Low box, land softly, never jump down.'],['Squat',4,'6 to 8','Slow on the way down.'],['Leg extension, slow',3,'6 to 8','3 seconds each way, heavier now.'],['Romanian deadlift',3,'8 to 10','Push your hips back, bar close.'],['Small two-foot hops',3,'20 reps','Quick and light. Leave kg empty.'],['Split squat, each leg',3,'8 to 10','Drive through the front heel.',1],['Copenhagen plank, each side',2,'15 to 20 sec','Rest your knee on the bench, not your ankle.',1]]};
+const LNOTE={1:'Knee mode. Holds load the tendon without bouncing it. Everything else trains around it.',2:'Knee mode. Heavy and slow is what rebuilds the tendon.',3:'Knee mode. Jumping comes back in small doses. Leave 2 days before the next jumps or football.'};
+const playing=k=>day(k).playing??(!hurt()&&dow(k)<2);
+
+/* treadmill settings: [km/h in the 40 s, km/h in the 20 s, incline %] */
+const tread=()=>(S.set.machine??'tread')==='tread',kind=()=>bike()?(tread()?(stage()===1?'Incline walk':'Easy jog'):'Bike'):'Run';
+const spd=()=>{const w=tgt(sel).w;return stage()===1?[6,4.5,6]:stage()===2?[9,5.5,1]:stage()===3?[11+w*.25,8,1]:[13.5+w*.5,10,1]};
+const TNOTE={1:'Knee mode: walk, do not run yet. Set the incline once and only change the speed.',2:'Knee mode: easy jog with walking breaks, only if the knee is 3 out of 10 or less while you do it. If it is worse next morning, go back to the incline walk.',3:'Knee mode: proper running again, not two days in a row. Drop back to stage 2 speeds if the knee is worse next morning.',4:'Goes up 0.5 km/h a week until you reach 5k in 20 minutes pace in week 8.'};
+
+/* morning extras, one set of moves per weekday */
+const XTRA=[['Plank, 45 sec','Glute bridge, 15','Leg swings, 10 each side'],['Plank, 45 sec','Dead bug, 10 each side','Leg swings, 10 each side'],['Bodyweight squats, 20','Mountain climbers, 30 sec','Plank, 45 sec'],['Walking lunges, 10 each leg','Calf raises, 20','Dead bug, 10 each side'],['Side plank, 30 sec each side','Bird dog, 10 each side','Glute bridge, 15'],['Burpees, 10','Russian twists, 20','Mountain climbers, 30 sec'],[]];
+const exOf=l=>[...(l==='B'&&hurt()?LEG[stage()].map(e=>['s'+stage()+e[0].replace(/[^a-z]/gi,''),...e]):LIFTS[l].ex.map((e,i)=>[i,...e])),...(l==='A'&&hurt()&&!(stage()===1)?[['kneeLE','Leg extension, slow',3,'8 to 12','Second knee day of the week. 3 seconds up, 3 seconds down.',1]]:[]),...(S.set['own_'+l]||[]).map(o=>['x'+o.id,String(o.n),+o.s||3,String(o.r),'Your own exercise.',2])];
+
+/* food: kcal and protein per 100 g */
+const F={'Oats':[375,11],'Semi-skimmed milk':[47,3.5],'Whey protein':[390,78],'Banana':[89,1.1],'0% Greek yoghurt':[57,10],'Mixed berries':[45,.8],'Eggs':[140,12.5],'Wholemeal bread':[230,10.5],'Chicken breast':[106,24],'Basmati rice':[355,8.5],'Mixed vegetables':[35,2.5],'Olive oil':[899,0],'Tuna in spring water':[109,25],'Light mayo':[265,.7],'5% beef mince':[124,21],'Kidney beans':[100,7.5],'Chopped tomatoes':[22,1.2],'Salmon fillet':[215,20.5],'Potatoes':[77,2],'Broccoli':[34,3.5],'Cooked prawns':[75,17],'Egg noodles':[350,12],'Wholemeal wraps':[300,8.5],'Turkey mince 2%':[110,24],'Cottage cheese':[75,11],'Apple':[52,.3],'Peanut butter':[600,26],'Bagel':[265,10],'Honey':[320,.3],'Baked beans':[80,4.8],'Cod fillet':[78,18],'Salad leaves':[18,1.5]};
+const M={
+b:[['Protein oats and berries',{'Oats':45,'Semi-skimmed milk':150,'Whey protein':25,'Mixed berries':80}],['Eggs on toast',{'Eggs':120,'Wholemeal bread':70,'Chopped tomatoes':100}],['Yoghurt bowl',{'0% Greek yoghurt':250,'Oats':30,'Banana':100}]],
+l:[['Chicken and rice box',{'Chicken breast':170,'Basmati rice':50,'Mixed vegetables':120,'Olive oil':4}],['Tuna jacket potato',{'Tuna in spring water':120,'Potatoes':280,'Light mayo':20,'Salad leaves':60}],['Chicken wrap',{'Wholemeal wraps':62,'Chicken breast':160,'Light mayo':20,'Salad leaves':60}]],
+d:[['Beef chilli and rice',{'5% beef mince':170,'Kidney beans':80,'Chopped tomatoes':200,'Basmati rice':45}],['Salmon, potatoes, broccoli',{'Salmon fillet':130,'Potatoes':220,'Broccoli':150}],['Prawn noodles',{'Cooked prawns':180,'Egg noodles':65,'Mixed vegetables':200,'Olive oil':8}],['Turkey bolognese on potato',{'Turkey mince 2%':200,'Chopped tomatoes':200,'Potatoes':250}],['Cod, potatoes and beans',{'Cod fillet':200,'Potatoes':240,'Baked beans':150,'Olive oil':5}]],
+s:[['Shake and an apple',{'Whey protein':30,'Semi-skimmed milk':200,'Apple':130}],['Cottage cheese on toast',{'Cottage cheese':200,'Wholemeal bread':40}],['Yoghurt and peanut butter',{'0% Greek yoghurt':220,'Peanut butter':18}]],
+f:[['Bagel, honey and a banana',{'Bagel':85,'Honey':15,'Banana':110}]]};
+const SLOT={b:'Breakfast',l:'Lunch',d:'Dinner',s:'Snack',f:'Football fuel, 90 min before'};
+const tot=o=>Object.entries(o).reduce((a,[f,g])=>[a[0]+F[f][0]*g/100,a[1]+F[f][1]*g/100],[0,0]);
+const ROT={b:[0,1,2,0,1,2,1],l:[0,1,2,0,2,1,0],d:[0,2,1,3,4,0,1],s:[0,1,2,1,0,2,1]};
+
+/* voice lines, all original */
+const SAY=['Nobody is coming to do your reps for you.','You said you wanted this. Prove it.','Tired is a feeling. It is not a decision.','Your excuses called. I hung up on them.','Train smart. Then train hard. In that order.','The bed is comfortable. Comfortable never changed anybody.','Stop negotiating with yourself. Move.','The hard part is starting. So start.','You will not remember the lie-in. You will remember this.','Do it badly. Do it slowly. But do it.','Boring work, done daily, beats talent that stayed in bed.','No crowd. No applause. Do the work anyway.','One more. Then we talk about one more.','Every rep is a promise you kept.','Somebody else is already out there running.','You do not need motivation. You need shoes on.'];
+const WAKE=['Get up! Feet on the floor! Right now!','Wake up! You made a promise last night. Stand up and keep it!','Up! Up! Up! The bed has had enough of you!','Get out of that bed! Drop down and give me ten!','No snooze! Snooze is a lie! Get up and move!','On your feet! The day does not care how you feel!'];
+const PUSH=['Do not slow down!','Stay on it!','Drive those arms!','You are not done!','This is where it counts!','Hold that pace!','Breathe and push!'];
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+
+/* storage: one flat document per day, so two devices merge cleanly */
+let S={set:{},days:{}},sel=today(),tab='today',col=null,ready=false,busy=false;const dirty={};
+const DEF={start:'2026-12-28',wt:null,wake:'06:00',lift:'18:30',foot:'17:00',bed:'21:45',talk:'1',voice:''};
+try{const j=JSON.parse(localStorage.getItem('gymlog')||'null');if(j&&j.days)S=j;Object.assign(dirty,JSON.parse(localStorage.getItem('gymdirty')||'{}'))}catch(e){}
+const cfg=k=>S.set[k]??DEF[k],day=k=>S.days[k]||{};
+function local(){try{localStorage.setItem('gymlog',JSON.stringify(S));localStorage.setItem('gymdirty',JSON.stringify(dirty))}catch(e){}}
+function put(id,k,v){const o=id==='set'?S.set:(S.days[id]??={});if(JSON.stringify(o[k])===JSON.stringify(v))return;o[k]=v;(dirty[id]??={})[k]=1;local();flush()}
+let retry=0;
+async function flush(){if(!col||!ready||busy)return;const id=Object.keys(dirty)[0];if(!id)return;busy=true;const ks=dirty[id];delete dirty[id];
+ try{await col.doc(id).set(JSON.parse(JSON.stringify({...(id==='set'?S.set:S.days[id]),id})));retry=0;$('sync').textContent='Saved to your account. It is the same on every device you sign in on.'}
+ catch(e){dirty[id]={...ks,...dirty[id]};$('sync').textContent='Could not reach your account. Saved on this device, will try again.';busy=false;local();if(retry++<6)setTimeout(flush,5000*retry);return}
+ busy=false;local();flush()}
+async function connect(){try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const uid=await user.id();if(!uid)return;col=db.collection('data/users/'+uid);
+ col.onSnapshot(s=>{for(const d of s.docs){const v={...d.data()},id=v.id||d.id;delete v.id;const cur=id==='set'?S.set:S.days[id]||{};for(const k in dirty[id]||{})if(k in cur)v[k]=cur[k];if(id==='set')S.set=v;else S.days[id]=v}
+  local();if(!s.metadata?.fromCache){ready=true;$('sync').textContent='Saved to your account. It is the same on every device you sign in on.';flush()}paint()},()=>{$('sync').textContent='Saving on this device only for now.'})}catch(e){}}
+
+const weekNo=k=>Math.max(1,Math.min(8,Math.floor(Math.round((un(mon(k))-un(mon(cfg('start'))))/864e5)/7)+1));
+const tgt=k=>{const w=weekNo(k);return{push:25+5*w,sit:40+5*w,rounds:RUNS[w-1],w}};
+const isDone=(k,t)=>{const d=day(k);return t==='circ'?!!d.done_circ||((d.push||0)>=tgt(k).push&&(d.sit||0)>=tgt(k).sit):!!d['done_'+t]};
+const need=k=>PLAN[dow(k)].filter(t=>t!=='easy'&&t!=='sauna'&&t!=='alt'&&(t!=='foot'||playing(k)));
+const nm=(t,k)=>t==='run'&&bike()?kind()+' intervals':t==='easy'&&bike()?(tread()?'Optional easy walk':'Optional easy bike'):t==='foot'&&!playing(k)?(hurt()?'Football, if the knee allows':'Football, if playing'):t==='sauna'?'Sauna (optional)':SHORT[t];
+
+/* sound */
+let ac;function audio(){try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(f=880,t=.15,v=.4,type='square'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
+function wail(){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(500,t);o.frequency.linearRampToValueAtTime(1500,t+.45);o.frequency.linearRampToValueAtTime(500,t+.9);g.gain.value=.7;o.connect(g).connect(ac.destination);o.start();o.stop(t+.9)}
+const syn=window.speechSynthesis;let voices=[];
+function loadV(){voices=(syn?.getVoices()||[]).filter(v=>/^en/i.test(v.lang));$('sVoice').innerHTML='<option value="">Best available</option>'+voices.map(v=>`<option>${esc(v.name)}</option>`).join('');$('sVoice').value=voices.some(v=>v.name===cfg('voice'))?cfg('voice'):''}
+function say(t,hard){if(!syn)return;try{syn.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voices.find(v=>v.name===cfg('voice'))||voices.find(v=>/daniel|aaron|arthur|male|rocko|reed|guy|ryan/i.test(v.name)&&!/female/i.test(v.name))||voices[0]||null;u.lang=u.voice?.lang||'en-GB';u.rate=hard?1.15:1.1;u.pitch=hard?.55:.7;u.volume=1;syn.speak(u)}catch(e){}}
+let lock;async function awake(on){try{if(on)lock=await navigator.wakeLock?.request('screen');else{await lock?.release();lock=null}}catch(e){}}
+
+/* today */
+function detail(k,t){const g=tgt(k);return{circ:`${g.push} push-ups and ${g.sit} sit-ups, split over 3 or 4 rounds. 10 to 15 minutes, before breakfast.`,foot:hurt()?'Only play if the warm-up stays at 3 out of 10 or less and the knee was calm this morning. Sunday, Monday and Tuesday are three days in a row, so pick one for now. Stop if pain climbs.':'Eat your football fuel 90 minutes before. No lifting or extra running today.',liftA:exOf('A').map(e=>esc(e[1])).join(', ')+'.',liftB:exOf('B').map(e=>esc(e[1])).join(', ')+'.',liftC:exOf('C').map(e=>esc(e[1])).join(', ')+'.',run:`${g.rounds} rounds, 40 seconds hard and 20 seconds easy. Week ${g.w} of 8.${tread()?` Treadmill: ${spd()[0]} and ${spd()[1]} km/h, ${spd()[2]}% incline.`:bike()?' Bike or rower until the knee settles. Saddle high, light gear.':''}`,easy:bike()?'20 minutes at a pace you could chat at. No running yet.':'20 minutes at a pace you could chat at. Skip it if your legs are heavy.',alt:'If you sit football out, do this on Monday or Tuesday, not both. The other day is for recovery.',sauna:'After lifting, never before. 10 to 15 minutes, then cool down and drink at least 500 ml of water. Get out if you feel dizzy or sick.',rest:'Walk, stretch, weigh in and cook for the week. Rest is part of the plan.'}[t]}
+function pToday(){const w=mon(sel),g=tgt(sel);$('dayName').textContent=DN[dow(sel)]+(sel===today()?', today':' '+un(sel).toLocaleDateString('en-GB',{day:'numeric',month:'short'}));
+ let done=0,all=0;const early=k=>k<cfg('start');for(let i=0;i<7;i++)if(!early(add(w,i)))for(const t of need(add(w,i))){all++;if(isDone(add(w,i),t))done++}
+ $('wkInfo').textContent=all?'Week '+g.w+' of 8. '+done+' of '+all+' sessions done.':'Nothing counts yet. Week 1 starts '+un(cfg('start')).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'.';
+ $('lanes').innerHTML=PLAN.map((p,i)=>{const k=add(w,i),n=need(k),c=n.filter(t=>isDone(k,t)).length;return`<button data-k="${k}" class="${k===sel?'sel':''}" ${k===sel?'aria-current="date"':''}><b>${DN[i].slice(0,3)}</b><span>${p.filter(t=>t!=='sauna'&&t!=='alt').map(t=>nm(t,k)).join(', ')}</span><span class="num" style="font-size:20px">${early(k)?'Free':c===n.length?'Done':c+'/'+n.length}</span></button>`}).join('');
+ const d=day(sel);$('tasks').innerHTML=PLAN[dow(sel)].filter(t=>t!=='alt'||(hurt()&&!playing(sel))).map(t=>{const on=isDone(sel,t);let x='';
+  if(t==='circ')x=['push','sit'].map(q=>`<div class="row" style="margin-top:10px;flex-wrap:nowrap;gap:6px"><b style="flex:1">${q==='push'?'Push-ups':'Sit-ups'} ${d[q]||0}/${g[q]}</b><button class="sm" data-inc="${q}" data-n="5">+5</button><button class="sm" data-inc="${q}" data-n="10">+10</button><button class="sm" data-inc="${q}" data-n="-5" aria-label="Take 5 off">-5</button></div>`).join('')+(hurt()?`<div class="row" style="margin-top:14px;flex-wrap:nowrap"><button class="tick" style="flex:none" data-xt="h" aria-pressed="${!!d.xt_h}" aria-label="Knee hold done">${d.xt_h?'✓':''}</button><span>${HOLD}</span></div>`:'')+`<p style="margin-top:14px;font-weight:600">Then, 2 or 3 times through</p>`+(hurt()?KX:XTRA)[dow(sel)].map((n,i)=>`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="tick" style="flex:none" data-xt="${i}" aria-pressed="${!!d['xt_'+i]}" aria-label="${n} done">${d['xt_'+i]?'✓':''}</button><span>${n}</span></div>`).join('');
+  if(t.startsWith('lift'))x=`<button style="margin-top:10px" data-open="lift" data-l="${t[4]}">Open session</button>`;if(t==='run'||t==='easy')x='<button style="margin-top:10px" data-open="run">Open timer</button>';if(hurt()&&/^(run|easy|alt)$/.test(t)){const j=pk[t]??{0:0,1:3,3:0,5:2}[dow(sel)]??0,m=AMIN[g.w-1];x+=`<div style="margin-top:12px"><label>${t==='alt'?'Pick one':'Or swap it for'}<select id="pk_${t}" data-pk="${t}">${ALT.map((a,i)=>stage()===1&&a[0]==='Rower'?'':`<option value="${i}" ${i===j?'selected':''}>${a[0]}</option>`).join('')}</select></label><p style="margin-top:8px"><b>${m} min, about ${Math.round(ALT[j][1]*kg()*m/300)*5} kcal.</b> ${ALT[j][2]}</p><button style="margin-top:8px" data-logalt="${t}">Log ${m} min</button><p role="status" style="margin-top:6px;font-weight:600">${d.run?'Logged: '+esc(d.run.kind||'Run')+', '+ +d.run.min+' min':''}</p></div>`}if(t==='foot')x=`<div class="row" style="margin-top:10px"><button data-play="1">${playing(sel)?'Not playing today':'I am playing today'}</button>${playing(sel)?'<button data-open="food">See football fuel</button>':''}</div>`;if(t==='sauna')x=`<div class="row" style="margin-top:10px"><b style="flex:1">${d.sauna||0} min</b><button class="sm" data-sau="5">+5</button><button class="sm" data-sau="-5">-5</button></div>`;
+  return`<div class="task"><button class="tick" data-tick="${t}" aria-pressed="${on}" aria-label="${SHORT[t]} done">${on?'✓':''}</button><div><h3>${nm(t,sel)}</h3><p>${detail(sel,t)}</p>${x}</div></div>`}).join('');
+ if(document.activeElement!==$('weight'))$('weight').value=d.weight??'';pKnee();pWeight()}
+function pKnee(){const v=day(sel).knee,el=$('knee');if(document.activeElement!==el||el.dataset.k!==sel){el.innerHTML='<option value="">Not logged</option>'+Array.from({length:11},(_,i)=>`<option>${i}</option>`).join('');el.value=v??'';el.dataset.k=sel}
+ $('kneeSay').textContent=v==null?'Test it with one slow single-leg squat, holding a wall.':v<=3?'Good to train. Stick to the stage you are on.':v<=5?'Holds and upper body only today. No football, no jumping, no slow leg work.':'Rest the leg today. Upper body only. If it stays this high for 2 or 3 days, see a physio.';
+ $('kneeBars').innerHTML=Array.from({length:14},(_,i)=>{const k=add(sel,i-13),n=day(k).knee;return`<div style="flex:1;text-align:center;font-size:13px"><span>${n!=null?+n:''}</span><div title="${k}" style="height:${n!=null?4+n*5:2}px;background:${n==null?'var(--line)':'var(--red)'}"></div></div>`}).join('');
+ $('stages').innerHTML=[1,2,3,4].map(i=>`<button data-stage="${i}" aria-pressed="${i===stage()}">${i}. ${STG[i]}</button>`).join('');$('stageGo').textContent=SGO[stage()]}
+function pWeight(){const a0=Object.keys(S.days).filter(k=>S.days[k].weight).sort()[0],st=cfg('wt')||(a0&&S.days[a0].weight),a=Object.keys(S.days).filter(k=>S.days[k].weight).sort().map(k=>[k,S.days[k].weight]),el=$('wtChart'),W=el.clientWidth;
+ if(!a.length){$('wtInfo').textContent=st?`Starting at ${st} kg. Your first weigh-in shows up here.`:'Type in your weight to start. Run and cardio calories use it too.'}else{const l=a.at(-1)[1],c=Math.round((l-st)*10)/10;$('wtInfo').textContent=`${l} kg now, ${c===0?'level with':Math.abs(c)+' kg '+(c<0?'down from':'up from')} your ${st} kg start.`}
+ el.style.display=a.length>1?'block':'none';if(a.length<2||!W)return;const t0=+un(a[0][0]),t1=+un(a.at(-1)[0]),v=a.map(x=>x[1]),lo=Math.min(...v)-1,hi=Math.max(...v)+1,X=k=>12+(un(k)-t0)/(t1-t0||1)*(W-70),Y=n=>14+(hi-n)/(hi-lo)*108;
+ el.innerHTML=`<polyline fill="none" stroke="var(--redt)" stroke-width="3" points="${a.map(([k,n])=>X(k)+','+Y(n)).join(' ')}"/>`+a.map(([k,n])=>`<circle cx="${X(k)}" cy="${Y(n)}" r="4" fill="var(--redt)"/>`).join('')+`<text x="${X(a.at(-1)[0])+9}" y="${Y(v.at(-1))+5}" fill="var(--ink)" font-weight="600">${+v.at(-1)}</text><text x="12" y="146" font-size="13" fill="var(--soft)">${un(a[0][0]).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text>`}
+
+/* run timer */
+let R=null;
+const segs=o=>{const a=[];if(o.warm)a.push(['Warm up',300,0]);for(let i=1;i<=o.n;i++){a.push(['Run',o.w,i]);if(o.r)a.push(['Jog',o.r,i])}if(o.warm)a.push(['Cool down',300,o.n]);return a};
+const el_=()=>R?(R.paused??Date.now())-R.t0:0;
+function opts(){const c=(i,d,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(num($(i).value)??d)));return{n:c('rounds',10,1,40),w:c('work',40,5,600),r:c('rest',20,0,600),warm:$('warm').checked}}
+function where(){let e=el_()/1000,acc=0;const a=segs(R.o);for(let i=0;i<a.length;i++){if(e<acc+a[i][1])return{i,s:a[i],left:acc+a[i][1]-e,end:acc+a[i][1],f:(e-acc)/a[i][1]};acc+=a[i][1]}return null}
+function tick(){if(!R)return;const p=where();if(!p){say('Done. That is how it is done. Log it.',1);beep(1200,.8);finish(true);return}
+ const[k,,n]=p.s;if(R.i!==p.i){R.i=p.i;R.b=null;if(k==='Run'){beep(1300,.5,.6);if(cfg('talk')==='1')setTimeout(()=>say(n===R?.o.n?'Last round! Empty the tank!':n===Math.ceil((R?.o.n||0)/2)+1?'Past halfway. Go!':'Round '+n+'. Go!',1),350)}else{beep(500,.4,.5);if(cfg('talk')==='1')setTimeout(()=>say(k==='Jog'?(n%3===0?pickR(SAY):'Easy. Keep moving.'):k==='Warm up'?'Five minutes easy. Then the work starts.':'Cool down. Walk it off.',0),300)}}
+ const L=Math.ceil(p.left);if(L<=3&&R.b!==L){R.b=L;beep(760,.12)}if(k==='Run'&&cfg('talk')==='1'&&L===12&&n%2===0&&R.b!==L){R.b=L;say(pickR(PUSH),1)}
+ draw(p)}
+function draw(p){const o=R?R.o:opts();if(!p){$('phase').textContent=R?'Done':'Ready';$('clock').textContent=mmss(o.w);$('roundNo').textContent=o.n+' rounds, '+mmss(o.n*(o.w+o.r));$('prog').setAttribute('stroke-dasharray','0 100');dotAt(0)}
+ else{const n=p.s[2];$('phase').textContent=bike()&&p.s[2]?({Run:'Hard',Jog:'Easy'}[p.s[0]]||p.s[0]):p.s[0];$('clock').textContent=mmss(Math.ceil(p.left));$('roundNo').textContent=n?'Round '+n+' of '+o.n:'Then '+o.n+' rounds';const len=o.w+o.r,dn=p.s[0]==='Run'?p.f*o.w/len:p.s[0]==='Jog'?(o.w+p.f*o.r)/len:p.s[0]==='Cool down'?1:0,q=n?Math.min(100,(n-1+dn)/o.n*100):0;$('prog').setAttribute('stroke-dasharray',q+' 100');dotAt(q/100)}
+ $('rStart').textContent=!R?'Start':R.paused?'Carry on':'Pause';$('rSkip').disabled=$('rStop').disabled=!R}
+function dotAt(f){try{const r=$('prog'),q=r.getPointAtLength(r.getTotalLength()*f);$('dot').setAttribute('cx',q.x);$('dot').setAttribute('cy',q.y)}catch(e){}}
+function finish(auto){const p=R&&where(),o=R.o,n=auto?o.n:p?(p.s[0]==='Run'?p.s[2]-1:p.s[2]):0;R=null;awake(false);$('rDone').value=Math.max(0,n);$('rMin').value=Math.round(Math.max(0,n)*(o.w+o.r)/6)/10;if(tread()){const v=spd(),k=Math.max(0,n)*(v[0]*o.w+v[1]*o.r)/3600;$('rKm').placeholder='about '+k.toFixed(1)}$('rMsg').textContent=tread()?'Type in the distance from the treadmill, without the warm-up, then save.':'Add your distance if you have it, then save.';draw(null)}
+const pk={},AMIN=[20,20,25,30,35,35,40,45];
+const ALT=[['Exercise bike',6.8,'Steady and firm, saddle high. The easiest on the knee.'],['Ski machine',6.8,'Arms, back and core. Only a small knee bend.'],['Incline walk',6.9,'Treadmill at 6 km/h and 6%. Do not hold the rails.'],['Swimming, front crawl',5.8,'Steady lengths. Skip breaststroke, the kick twists the knee.'],['Punch bag',5.5,'Feet planted, rounds of 2 to 3 minutes. No bouncing.'],['Cross-trainer',5,'Light resistance, long smooth strides.'],['Rower',7,'Stop the slide early so the knee does not bend deep. Leave it for stage 2.']];
+const kg=()=>{const k=Object.keys(S.days).filter(k=>S.days[k].weight).sort().at(-1);return k?S.days[k].weight:cfg('wt')||85},altMin=m=>Math.ceil(+$('altKm').value*kg()/(m*kg()/60));
+function pAlt(){const c=Math.round(+$('altKm').value*kg()/5)*5;$('altTop').textContent='That run burns about '+c+' kcal at '+ +kg()+' kg. Pick any one of these to match it:';$('alts').innerHTML=ALT.map(([n,m,t],i)=>`<div class="row" style="flex-wrap:nowrap;padding:12px 0;border-bottom:1.5px solid var(--line)"><div class="num" style="font-size:34px;width:82px;flex:none">${altMin(m)} min</div><div style="flex:1"><h3>${n}</h3><p>${t}</p></div><button class="sm" style="flex:none" data-alt="${i}" aria-label="Log ${n}">Log</button></div>`).join('')}
+function pRun(){pAlt();const g=tgt(sel);for(const b of $('mach').children)b.setAttribute('aria-pressed',(b.dataset.mach==='tread')===tread());const v=spd();$('spds').hidden=!tread();$('spds').innerHTML=[[v[0],'km/h for the 40 sec'],[v[1],'km/h for the 20 sec'],[v[2]+'%','incline, leave it set']].map(x=>`<div><div class="num" style="font-size:40px">${x[0]}</div><p>${x[1]}</p></div>`).join('');$('bikeNote').textContent=tread()?TNOTE[stage()]:bike()?'Knee mode: do these on a bike or rower. Same 40/20 effort, no pounding. Running comes back at stage 3.':stage()===3?'Knee mode: run on flat ground, not two days in a row, and drop back to the bike if the knee is worse next morning.':'';$('runWk').textContent='Week '+g.w+': '+g.rounds+' rounds';if(!R){if(!$('rounds').dataset.t)$('rounds').value=g.rounds;draw(null)}
+ $('build').innerHTML=RUNS.map((n,i)=>`<div class="row" style="flex-wrap:nowrap;margin:5px 0"><span style="width:62px;flex:none${i+1===g.w?';font-weight:600':''}">Week ${i+1}</span><div class="bar" style="flex:1"><i style="width:${n*5}%;${i+1===g.w?'':'opacity:.5'}"></i></div><span style="width:82px;flex:none">${n} rounds</span></div>`).join('');
+ const a=Object.keys(S.days).filter(k=>S.days[k].run).sort().reverse().slice(0,20);$('runs').innerHTML=a.length?'<h3 style="margin-top:20px">Your runs</h3>'+a.map(k=>{const r=S.days[k].run,p=r.min/r.km,B=r.bike||!r.km;return`<div class="row sp" style="border-bottom:1.5px solid var(--line);padding:8px 0"><span>${un(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}. ${B?`${esc(r.kind||'Bike')}, ${+r.min} min${r.km?', '+ +r.km+' km':''}${+r.n?', '+ +r.n+' rounds':''}`:`${+r.km} km in ${+r.min} min, ${mmss(Math.round(p*60))} per km. 5k at that pace: ${mmss(Math.round(p*300))}`}</span><button class="sm" data-delrun="${k}">Remove</button></div>`}).join(''):'<p class="soft">No runs logged yet. Your pace and 5k time will show here.</p>'}
+
+/* lift */
+let cur=null;const lk=()=>cur||({2:'A',4:'B',5:'C'})[dow(sel)]||'A';let restEnd=0,restT;
+const last=(l,i)=>{for(const k of Object.keys(S.days).filter(k=>k<sel).sort().reverse()){const o=S.days[k]['lift_'+l]||{},v=[];for(let s=0;s<6;s++)v.push([o[i+'_'+s+'_0'],o[i+'_'+s+'_1']]);if(v.some(x=>x[0]!=null))return v}return null};
+function pLift(){const l=lk(),L=LIFTS[l],d=day(sel)['lift_'+l]||{};$('liftDay').textContent='Logging to '+DN[dow(sel)];$('pick').innerHTML=Object.keys(LIFTS).map(k=>`<button data-pick="${k}" aria-pressed="${k===l}">${LIFTS[k].n}</button>`).join('');$('liftNote').textContent=l==='B'&&hurt()?LNOTE[stage()]:L.note;$('restK').hidden=!(l==='B'&&hurt());
+ if(!$('exs').contains(document.activeElement))$('exs').innerHTML=exOf(l).map(([i,...e],q,all)=>{const p=last(l,i);e[0]=esc(e[0]);e[2]=esc(e[2]);return`${e[4]===1&&q&&!all[q-1][5]?'<h2 style="margin-top:26px">Extras</h2><p>Do these if you have the time and energy. The ones above come first.</p>':''}<div class="ex"><div class="row sp"><h3>${e[0]}</h3>${e[4]===2?`<button class="sm" data-delown="${esc(i)}">Remove</button>`:''}</div><p>${e[3]}</p><p class="soft">${e[1]} sets of ${e[2]}. ${p?'Last time: '+p.filter(x=>x&&x[0]!=null).map(x=>+x[0]+' kg x '+(+x[1]||0)).join(', '):'First time: start light and find a weight you control.'}</p><div class="sets">${Array.from({length:e[1]},(_,s)=>`<div class="set"><span>Set ${s+1}</span><input id="k${l}${i}${s}" data-set="${i},${s},0" inputmode="decimal" placeholder="${p?.[s]?.[0]!=null?+p[s][0]+' kg':'kg'}" aria-label="${e[0]} set ${s+1} kg" value="${d[i+'_'+s+'_0']!=null?+d[i+'_'+s+'_0']:''}"><input id="r${l}${i}${s}" data-set="${i},${s},1" inputmode="numeric" placeholder="${/sec/.test(e[2])?'sec':'reps'}" aria-label="${e[0]} set ${s+1} ${/sec/.test(e[2])?'seconds':'reps'}" value="${d[i+'_'+s+'_1']!=null?+d[i+'_'+s+'_1']:''}"></div>`).join('')}</div></div>`}).join('');
+ $('liftDone').textContent=day(sel)['done_lift'+l]?'Session done. Tap to undo':'Mark session done'}
+function rest(s,h){audio();awake(true);restEnd=Date.now()+s*1000;clearInterval(restT);const f=()=>{const l=Math.ceil((restEnd-Date.now())/1000);if(l<=0){clearInterval(restT);$('restClock').textContent=h?'Let go':'Lift!';beep(1300,.6,.6);say(h?'Time. Let it go. Two minutes rest.':'Time. Next set!',1);if(!R&&!AL)awake(false)}else $('restClock').textContent=mmss(l)};f();restT=setInterval(f,250)}
+
+/* food */
+const mealOf=(k,s)=>s==='f'?0:(day(k)['swap_'+s]??ROT[s][dow(k)])%M[s].length,slots=k=>playing(k)?['b','l','f','d','s']:['b','l','d','s'];
+const qty=(f,g)=>f==='Eggs'?Math.round(g/60)+' eggs':f==='Bagel'?'1 bagel':f==='Wholemeal wraps'?'1 wholemeal wrap':g+(/milk/.test(f)?' ml ':' g ')+f.toLowerCase();
+function pFood(){const d=day(sel);$('foodDay').textContent=DN[dow(sel)];let k=0,p=0,pk=0,pp=0;
+ $('meals').innerHTML=slots(sel).map(s=>{const[n,o]=M[s][mealOf(sel,s)],[a,b]=tot(o),on=!!d['food_'+s];if(s!=='f'){pk+=a;pp+=b}if(on){k+=a;p+=b}return`<div class="meal"><button class="tick" data-eat="${s}" aria-pressed="${on}" aria-label="${n} eaten">${on?'✓':''}</button><div><div class="row sp"><span class="soft">${SLOT[s]}</span><b>${Math.round(a)} kcal, ${Math.round(b)} g protein</b></div><h3>${n}</h3><p>${Object.entries(o).map(([f,g])=>qty(f,g)).join(', ')}</p>${s==='f'?'':`<button class="sm" style="margin-top:8px" data-swap="${s}">Swap meal</button>`}</div></div>`}).join('');
+ const x=d.extra||[];for(const e of x){k+=+e.k||0;p+=+e.p||0}$('extras').innerHTML=x.map((e,i)=>`<div class="row sp" style="padding:6px 0"><span>${esc(e.n)}, ${+e.k||0} kcal, ${+e.p||0} g protein</span><button class="sm" data-delx="${i}">Remove</button></div>`).join('');
+ const f=playing(sel)?tot(M.f[0][1])[0]:0,T=1500+Math.round(f/50)*50;$('kNow').textContent=Math.round(k)+' kcal';$('pNow').textContent=Math.round(p)+' g';$('kBar').style.width=Math.min(100,k/T*100)+'%';$('pBar').style.width=Math.min(100,p/140*100)+'%';$('kOf').textContent='of about '+T.toLocaleString('en-GB')+(f?', football fuel included':'');$('pOf').textContent='protein, aim for 140 g or more';
+ const sh={};for(let i=0;i<7;i++){const q=add(mon(sel),i);for(const s of slots(q))for(const[n,g]of Object.entries(M[s][mealOf(q,s)][1]))sh[n]=(sh[n]||0)+g}
+ $('shop').innerHTML=Object.entries(sh).sort((a,b)=>a[0]<b[0]?-1:1).map(([n,g])=>`<li>${n}, ${n==='Eggs'?Math.round(g/60):n==='Bagel'?Math.round(g/85):n==='Wholemeal wraps'?Math.round(g/62):/milk/.test(n)?g+' ml':g>=1000?(g/1000).toFixed(1)+' kg':g+' g'}</li>`).join('')}
+
+/* alarm */
+let AL=null,ring=null,left=0,scr=0;
+function siren(){audio();left=10;$('siren').hidden=false;const go=()=>{const l=pickR(WAKE);$('sirenLine').textContent=l;let i=0;const w=setInterval(()=>{wail();try{navigator.vibrate?.(500)}catch(e){}if(++i===3||!ring){clearInterval(w);if(ring)say(l,1)}},900)};ring=1;go();ring=setInterval(go,7500);pl();$('pushTap').focus()}
+const pl=()=>$('pushLeft').textContent=left+' to go';
+function off(){clearInterval(ring);ring=null;syn?.cancel();$('siren').hidden=true;AL=null;alUI();awake(false);const k=today();put(k,'push',(day(k).push||0)+10);paint();setTimeout(()=>say('Good. Ten down. Now go and finish it.',1),200)}
+function alUI(){$('alArm').textContent=AL?'Turn off':'Arm alarm';$('alMsg').textContent=AL?'Armed for '+new Date(AL).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'. Leave this page open.':''}
+const words=()=>WAKE[scr%WAKE.length]+' '+SAY[scr*3%SAY.length]+' Push-ups. Sit-ups. Go!';
+function pAlarm(){for(const[i,k]of Object.entries({tWake:'wake',tLift:'lift',tFoot:'foot',tBed:'bed',sStart:'start',sWt:'wt',sTalk:'talk'}))if(document.activeElement!==$(i))$(i).value=cfg(k);if(!$('alTime').value)$('alTime').value=cfg('wake');$('script').textContent=words()}
+
+/* calendar file */
+function ics(){const st=mon(cfg('start')),out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Training log//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Training'],e=s=>s.replace(/([,;\\])/g,'\\$1'),now=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+ const fold=l=>{let r='';while(l.length>72){r+=l.slice(0,72)+'\r\n ';l=l.slice(72)}return r+l};
+ const ev=(id,k,time,title,desc,rule,mins,again)=>{const h=time.replace(':','')+'00',dt=k.replace(/-/g,'');out.push('BEGIN:VEVENT','UID:'+id+'@traininglog','DTSTAMP:'+now,'DTSTART:'+dt+'T'+h,'DURATION:PT'+mins+'M','RRULE:'+rule,'SUMMARY:'+e(title),'DESCRIPTION:'+e(desc),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:'+e(title),'END:VALARM');if(again)out.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT5M','DESCRIPTION:Still in bed? Move.','END:VALARM');out.push('END:VEVENT')};
+ for(let w=0;w<4;w++)for(let i=0;i<6;i++){const k=add(st,w*7+i),n=w*6+i;ev('am'+w+i,k,cfg('wake'),(i===3?(bike()?(tread()?'TREADMILL. ':'BIKE. '):'RUN. '):'GET UP. ')+SAY[n%SAY.length],(i===3?(bike()?kind()+' intervals':'Interval run')+', then the circuit.':'Push-ups and sit-ups before breakfast.')+(hurt()?' Knee holds, 5 x 45 sec. Log your knee pain first.':'')+' Targets are in the app.','FREQ=WEEKLY;INTERVAL=4;COUNT=2',i===3?40:15,1)}
+ for(const[i,l]of[[2,'A'],[4,'B'],[5,'C']])ev('lift'+l,add(st,i),cfg('lift'),'LIFT: '+LIFTS[l].n+'. No excuses.',exOf(l).map(x=>x[1]+' '+x[2]+' x '+x[3]).join('. ')+'. Sauna after, 10 to 15 min, plus water.','FREQ=WEEKLY;COUNT=8',60);
+ for(const i of[0,1])ev('foot'+i,add(st,i),cfg('foot'),hurt()?'FOOTBALL? Check the knee first.':'FOOTBALL TODAY. Eat now, dominate later.',(hurt()?'Over 3 out of 10, sit it out. If you play: ':'')+'Bagel, honey and a banana, 90 minutes before.','FREQ=WEEKLY;COUNT=8',15);
+ ev('sun',add(st,6),'09:00','WEIGH IN. Then rest like you earned it.','Before food. Log it, then cook for the week.','FREQ=WEEKLY;COUNT=8',15);
+ ev('bed',add(st,-1),cfg('bed'),'KIT OUT. PHONE DOWN. Tomorrow starts now.','Lay your kit by the bed.','FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH,FR;COUNT=48',10);
+ out.push('END:VCALENDAR');return out.map(fold).join('\r\n')+'\r\n'}
+window.makeIcs=ics;
+
+function paint(){({today:pToday,run:pRun,lift:pLift,food:pFood,alarm:pAlarm})[tab]()}
+function show(t){tab=t;for(const m of document.querySelectorAll('main'))m.hidden=m.id!=='v-'+t;for(const b of document.querySelectorAll('nav button'))b.dataset.v===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');paint();scrollTo(0,0)}
+function keepFocus(q){paint();document.querySelector(q)?.focus()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,d=day(sel);
+ if(D.v)show(D.v);else if(D.k){sel=D.k;cur=null;keepFocus(`[data-k="${sel}"]`)}
+ else if(D.tick){const on=!isDone(sel,D.tick);if(D.tick==='circ'){const g=tgt(sel);put(sel,'push',on?Math.max(d.push||0,g.push):0);put(sel,'sit',on?Math.max(d.sit||0,g.sit):0);put(sel,'done_circ',on)}else put(sel,'done_'+D.tick,on);if(on)$('quote').textContent=pickR(['Good. What is next?','That is one more promise kept.','Done. Do not get comfortable.']);keepFocus(`[data-tick="${D.tick}"]`)}
+ else if(D.inc){put(sel,D.inc,Math.max(0,(d[D.inc]||0)+ +D.n));if(d.done_circ&&+D.n<0)put(sel,'done_circ',false);keepFocus(`[data-inc="${D.inc}"][data-n="${D.n}"]`)}
+ else if(D.open){cur=D.l||null;show(D.open)}
+ else if(D.pick){cur=D.pick;keepFocus(`[data-pick="${cur}"]`)}
+ else if(D.eat){put(sel,'food_'+D.eat,!d['food_'+D.eat]);keepFocus(`[data-eat="${D.eat}"]`)}
+ else if(D.swap){put(sel,'swap_'+D.swap,(mealOf(sel,D.swap)+1)%M[D.swap].length);keepFocus(`[data-swap="${D.swap}"]`)}
+ else if(D.play){const v=!playing(sel);put(sel,'playing',v);keepFocus('[data-play]')}
+ else if(D.sau){const m=Math.max(0,Math.min(60,(d.sauna||0)+ +D.sau));put(sel,'sauna',m);put(sel,'done_sauna',m>0);keepFocus(`[data-sau="${D.sau}"]`)}
+ else if(D.logalt){const t=D.logalt,a=ALT[+$('pk_'+t).value];put(sel,'run',{km:null,bike:true,kind:a[0],min:AMIN[tgt(sel).w-1],n:0});put(sel,'done_'+t,true);keepFocus(`[data-logalt="${t}"]`)}
+ else if(D.alt){const a=ALT[D.alt];if(d.run)$('altMsg').textContent='You already logged one on '+DN[dow(sel)]+'. Remove it below first.';else{put(sel,'run',{km:null,bike:true,kind:a[0],min:altMin(a[1]),n:0});put(sel,PLAN[dow(sel)].includes('easy')?'done_easy':'done_run',true);$('altMsg').textContent=a[0]+' logged to '+DN[dow(sel)]+'.';paint()}}
+ else if(D.mach){put('set','machine',D.mach);keepFocus(`[data-mach="${D.mach}"]`)}
+ else if(D.stage){put('set','stage',+D.stage);keepFocus(`[data-stage="${D.stage}"]`)}
+ else if(D.xt){put(sel,'xt_'+D.xt,!d['xt_'+D.xt]);keepFocus(`[data-xt="${D.xt}"]`)}
+ else if(D.delown){const k='own_'+lk();put('set',k,(S.set[k]||[]).filter(o=>'x'+o.id!==D.delown));b.blur();paint()}
+ else if(D.delx){put(sel,'extra',(d.extra||[]).filter((_,i)=>i!== +D.delx));paint()}
+ else if(D.delrun){put(D.delrun,'run',null);for(const q of['run','easy','alt'])if(day(D.delrun)['done_'+q])put(D.delrun,'done_'+q,false);paint()}});
+$('wkPrev').onclick=()=>{sel=add(sel,-7);paint()};$('wkNext').onclick=()=>{sel=add(sel,7);paint()};$('wkNow').onclick=()=>{sel=today();paint()};
+$('shout').onclick=()=>{audio();const l=pickR(SAY);$('quote').textContent=l;beep(300,.5,.6,'sawtooth');setTimeout(()=>say(l,1),250)};
+$('altKm').onchange=pAlt;$('tasks').onchange=e=>{const t=e.target.dataset.pk;if(t){pk[t]=+e.target.value;keepFocus('#pk_'+t)}};
+$('knee').onchange=()=>{const v=$('knee').value;put(sel,'knee',v===''?null:+v);pKnee()};
+$('weight').onchange=()=>{const v=num($('weight').value);put(sel,'weight',v&&v>30&&v<300?v:null);$('weight').blur();paint()};
+$('rStart').onclick=()=>{audio();if(!R){R={t0:Date.now(),o:opts(),i:-1};awake(true);say('Lock in.',1)}else if(R.paused){R.t0+=Date.now()-R.paused;R.paused=null;awake(true)}else R.paused=Date.now();R.paused?draw(where()):tick()};
+$('rSkip').onclick=()=>{if(!R)return;const p=where();if(p)R.t0-=p.left*1000+5;R.paused?draw(where()):tick()};$('rStop').onclick=()=>R&&finish(false);
+$('rounds').oninput=()=>{$('rounds').dataset.t=1;if(!R)draw(null)};$('work').oninput=$('rest').oninput=()=>{if(!R)draw(null)};
+for(const i of['work','rest'])$(i).onchange=()=>put('set',i,opts()[i==='work'?'w':'r']);$('warm').onchange=()=>put('set','warm',$('warm').checked);
+$('rSave').onclick=()=>{const km=num($('rKm').value),min=num($('rMin').value);if((!(km>0)&&!bike())||!(min>0)){$('rMsg').textContent=bike()?'Add a time first.':'Add a distance and a time first.';return}put(sel,'run',{km:km>0?km:null,bike:bike(),kind:kind(),min,n:num($('rDone').value)||0});put(sel,PLAN[dow(sel)].includes('easy')?'done_easy':'done_run',true);$('rKm').value=$('rMin').value=$('rDone').value='';$('rMsg').textContent='Saved to '+DN[dow(sel)]+'.';paint()};
+$('exs').onchange=e=>{const s=e.target.dataset.set;if(!s)return;const l=lk(),o={...day(sel)['lift_'+l]};o[s.replace(/,/g,'_')]=num(e.target.value);put(sel,'lift_'+l,o)};
+$('liftDone').onclick=()=>{const k='done_lift'+lk();put(sel,k,!day(sel)[k]);paint()};$('rest90').onclick=()=>rest(90);$('rest150').onclick=()=>rest(150);$('restK').onclick=()=>rest(45,1);
+$('xAdd').onclick=()=>{const k=num($('xK').value);if(k==null||k<0){$('xK').focus();return}put(sel,'extra',[...(day(sel).extra||[]),{n:$('xName').value.trim()||'Extra',k,p:num($('xP').value)||0}]);$('xName').value=$('xK').value=$('xP').value='';paint()};
+$('oAdd').onclick=()=>{const n=$('oName').value.trim();if(!n){$('oName').focus();return}const k='own_'+lk();put('set',k,[...(S.set[k]||[]),{id:Date.now().toString(36),n,s:Math.max(1,Math.min(6,Math.round(num($('oSets').value)||3))),r:$('oReps').value.trim()||'8 to 10'}]);$('oName').value=$('oSets').value=$('oReps').value='';paint()};
+$('alArm').onclick=()=>{audio();if(AL){AL=null;awake(false)}else{const[h,m]=($('alTime').value||'06:00').split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);AL=+d;awake(true);say('Armed. No snooze.',1)}alUI()};
+$('alTest').onclick=siren;$('pushTap').onclick=()=>{if(--left<=0)off();else{pl();beep(900,.08,.3)}};
+$('nextS').onclick=()=>{scr++;$('script').textContent=words()};$('copyS').onclick=async()=>{try{await navigator.clipboard.writeText(words());$('copyMsg').textContent='Copied'}catch(e){$('copyMsg').textContent='Press and hold the words to copy them.'}};
+for(const[i,k]of Object.entries({tWake:'wake',tLift:'lift',tFoot:'foot',tBed:'bed',sStart:'start',sTalk:'talk',sVoice:'voice'}))$(i).onchange=()=>{if($(i).value||k==='voice')put('set',k,$(i).value);if(k==='voice'){audio();say('This is how I sound. Now move!',1)}};
+$('sWt').onchange=()=>{const v=num($('sWt').value);if(v>30&&v<300)put('set','wt',v)};
+$('bkCopy').onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='Copied'}catch(e){$('bkBox').value=t;$('bkMsg').textContent='Select and copy the text in the box.'}};
+$('bkLoad').onclick=()=>{try{const j=JSON.parse($('bkBox').value),ob=o=>o&&typeof o==='object'&&!Array.isArray(o);if(!ob(j.days)||!ob(j.set))throw 0;for(const k in j.set)put('set',k,j.set[k]);for(const id in j.days)if(/^\d{4}-\d\d-\d\d$/.test(id)&&ob(j.days[id]))for(const k in j.days[id])put(id,k,j.days[id][k]);$('bkBox').value='';$('bkMsg').textContent='Restored';paint()}catch(e){$('bkMsg').textContent='That does not look like your copied data.'}};
+$('icsBtn').onclick=async()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics()],{type:'text/calendar'}));a.download='training-reminders.ics';document.body.append(a);a.click();a.remove();$('icsMsg').textContent='Saved. Open it and tap Add all.'}catch(e){$('icsMsg').textContent='The file was not saved. Try again, or open this page in your browser.'}};
+let td=today();setInterval(()=>{if(R&&!R.paused)tick();if(AL&&Date.now()>=AL&&!ring){AL=null;siren()}if(today()!==td){if(sel===td)sel=today();td=today();paint()}},200);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(AL||(R&&!R.paused)))awake(true)});
+let cw=0;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==cw){cw=w;if(tab==='today')pWeight()}});ro.observe(document.body);
+
+function start(h={}){if(h.R)R=h.R;if(h.sel)sel=h.sel;if(h.AL)AL=h.AL;cur=h.cur||null;$('work').value=cfg('work')??40;$('rest').value=cfg('rest')??20;$('warm').checked=cfg('warm')??true;for(const[i,v]of h.f||[])if($(i))$(i).value=v;$('quote').textContent=SAY[un(today()).getDate()%SAY.length];loadV();if(syn)syn.onvoiceschanged=loadV;alUI();show(h.tab||'today');connect()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({R,sel,AL,cur,tab,f:['rKm','rMin','rDone','xName','xK','xP','oName','oSets','oReps','rounds'].filter(i=>$(i).value).map(i=>[i,$(i).value])}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>navigator.serviceWorker?.register('sw.js')</script>
+</body>
+</html>
